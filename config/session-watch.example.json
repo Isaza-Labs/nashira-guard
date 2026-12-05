@@ -1,0 +1,8 @@
+{
+ "records_path": "/data/records/records.jsonl",
+ "sent_path": "/data/sessionwatch/sent.jsonl",
+ "nashira_base": "https://nashira.example.invalid",
+ "route": "<webhook route of the session-watch trigger>",
+ "webhook_secret_file": "/secrets/webhook_session-watch",
+ "min_interval": 2.0
+}

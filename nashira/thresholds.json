@@ -1,0 +1,29 @@
+{
+ "_note": "Reference values. The workflow files and the guard read their own copies; tests/test_config_pack.py keeps this file in step with both.",
+ "workflows": {
+  "block_when": {"valid": true, "label": "attack", "min_confidence": 0.9},
+  "model_block_ttl_seconds": 900,
+  "approval_extension_ttl_seconds": 21600,
+  "approval_offer_ttl_seconds": 3600,
+  "block_call_attempts": 2,
+  "classify_labels": ["attack", "benign", "uncertain"],
+  "classify_limits": {"max_evidence_fields": 16, "max_instruction_chars": 2000}
+ },
+ "guard": {
+  "release_conf": 0.7,
+  "stage_escalate": 2,
+  "stage_block": 3,
+  "stage_decay_seconds": 1800,
+  "caps": {"max_rows": 200, "max_bytes": 65536, "session_rows": 2000, "large_rows": 100, "large_streak": 2, "data_bytes": 4096},
+  "addr_window": 600,
+  "addr_young_rows": 3000,
+  "young_seconds": 600,
+  "fp_per_addr": 200,
+  "mint_per_minute": 20,
+  "cookie_ttl": 28800,
+  "held_max_message": 2000,
+  "verdict_timeout": 25,
+  "model_per_hour": 20
+ },
+ "session_watch": {"min_interval": 2.0, "max_sends_per_minute": 60}
+}

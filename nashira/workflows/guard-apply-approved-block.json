@@ -1,0 +1,84 @@
+{
+ "name": "nashira-guard-apply-approved-block",
+ "description": "Runs when an Admin approves a longer block: asks the inline guard for it with the approved-role token. If the apply call fails (for example a transport error), it is sent once more before confirm.",
+ "nodes": [
+  {
+   "id": "apply",
+   "snippet": "baseline-catalogued-api-call",
+   "config_overrides": {
+    "url": "__GUARD_ADMIN_URL__/v1/source-blocks",
+    "method": "POST",
+    "allow_private_network": true,
+    "headers": {
+     "Authorization": "Bearer ${secret:secret:gate-approved-token:value}",
+     "Content-Type": "application/json"
+    },
+    "body": {
+     "source": "{{ input.payload.source }}",
+     "ttl_seconds": "{{ input.payload.ttl_seconds }}",
+     "reason": "approved by {{ input.approval.approved_by }}",
+     "event_id": "{{ input.payload.event_id }}"
+    }
+   }
+  },
+  {
+   "id": "apply_retry",
+   "snippet": "baseline-catalogued-api-call",
+   "config_overrides": {
+    "url": "__GUARD_ADMIN_URL__/v1/source-blocks",
+    "method": "POST",
+    "allow_private_network": true,
+    "headers": {
+     "Authorization": "Bearer ${secret:secret:gate-approved-token:value}",
+     "Content-Type": "application/json"
+    },
+    "body": {
+     "source": "{{ input.payload.source }}",
+     "ttl_seconds": "{{ input.payload.ttl_seconds }}",
+     "reason": "approved by {{ input.approval.approved_by }}",
+     "event_id": "{{ input.payload.event_id }}"
+    }
+   }
+  },
+  {
+   "id": "confirm",
+   "snippet": "baseline-catalogued-api-call",
+   "config_overrides": {
+    "url": "__GUARD_ADMIN_URL__/v1/check?source={{ input.payload.source }}",
+    "method": "GET",
+    "allow_private_network": true
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "apply",
+   "target": "confirm",
+   "type": "always"
+  },
+  {
+   "source": "apply",
+   "target": "confirm",
+   "type": "failure"
+  },
+  {
+   "source": "apply",
+   "target": "apply_retry",
+   "type": "failure"
+  },
+  {
+   "source": "apply_retry",
+   "target": "confirm",
+   "type": "always"
+  },
+  {
+   "source": "apply_retry",
+   "target": "confirm",
+   "type": "failure"
+  }
+ ],
+ "trigger": {
+  "name": "guard-apply-approved",
+  "type": "webhook"
+ }
+}
